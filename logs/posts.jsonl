@@ -305,3 +305,4 @@
 {"date": "2026-11-30", "channel": "linkedin_personal", "item": "big-four-pipeline", "status": "handed", "format": "picture", "picture_sent": true}
 {"date": "2026-12-01", "app": "scoremybiz", "item": "lumi-what-if-simulator-hi", "status": "publishing", "kind": "story", "feature": "what-if-simulator", "sha": "fd1b712e1274bed640d49510849d40c2371b5c72", "at": "2026-12-01T14:42:53+00:00"}
 {"date": "2026-12-01", "app": "scoremybiz", "item": "lumi-what-if-simulator-hi", "status": "published", "kind": "story", "feature": "what-if-simulator", "sha": "fd1b712e1274bed640d49510849d40c2371b5c72", "at": "2026-12-01T14:42:53+00:00", "ids": {"story": "17926868640221940"}}
+{"date": "2026-12-01", "channel": "whatsapp", "item": "lumi-what-if-simulator-hi", "status": "published", "id": "493985c1-406e-4b37-9988-1d2367456461"}
