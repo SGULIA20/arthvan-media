@@ -1,50 +1,5 @@
 {
- "date": "2026-12-02",
+ "date": "2026-12-04",
  "asked": true,
- "item": {
-  "id": "live-buffett-dies-capital-allocation",
-  "pillar": "trend",
-  "hook": "Warren Buffett died at 96. He started with a failing textile mill, and the mill was never the point.",
-  "body": "Berkshire Hathaway announced on Tuesday that Warren Buffett had died at 96. Newsrooms in several countries led with it overnight.\n\nThe obituaries repeat one line: he turned a failing New England textile mill into Berkshire Hathaway. The part managers skip is how. The mill was never the growth engine. It was the first source of cash, and the decisions that mattered were about where that cash went next. He had handed the chief executive role to Greg Abel at the start of 2026, so the succession was settled before it was needed.\n\nTwo lessons for a CEO or CFO. Treat the business you inherit as a source of capital, not a destiny. And make succession a decision, not an event.\n\nMy view: most boards approve reinvestment in the core far faster than they ask whether it has earned it.",
-  "question": "When the core business is fading, is the CEO's job to fix it or to fund what replaces it?",
-  "hashtags": [
-   "#CapitalAllocation",
-   "#Succession",
-   "#CorporateGovernance",
-   "#Leadership"
-  ],
-  "card": {
-   "title": "Warren Buffett, 96: what not to fund",
-   "points": [
-    "Berkshire Hathaway announced his death on Tuesday, aged 96",
-    "He built Berkshire from a failing New England textile mill",
-    "The mill was a source of cash, not the growth engine",
-    "He handed the CEO role to Greg Abel at the start of 2026",
-    "Lesson: the business you inherit is capital, not destiny"
-   ],
-   "source": "Berkshire Hathaway statement; AFP via IOL; NPR; CBS News; 24/7 Wall St."
-  },
-  "scene": "The inside of an empty old red-brick textile mill at dawn. Rows of idle iron looms go back into soft shadow, and pale light comes through tall arched windows. In the sharp foreground, on a worn wooden desk, lies a single closed leather-bound ledger. No people, no text, no logos.",
-  "visual": {
-   "format": "photo",
-   "why": "The story is about a decision and a legacy, not a set of comparable numbers, and the only verified figure is his age, which is too thin for a chart.",
-   "title": "Treat the business you inherit as capital, not destiny",
-   "data": [],
-   "period": "Event announced Tuesday 1 December 2026",
-   "source": "Berkshire Hathaway statement",
-   "highlight": "The idle mill floor set against the single ledger"
-  },
-  "facts": "Berkshire Hathaway announced that Warren Buffett died on Tuesday at age 96. [timesofisrael.com, github.com, dailydigest.com]; Buffett turned a failing New England textile mill into Berkshire Hathaway. [timesofisrael.com, iol.co.za, 247wallst.com]; Buffett handed the chief executive role to Greg Abel at the start of 2026. [iol.co.za, cbsnews.com, npr.org]; News outlets in several countries, including the New York Times, the Times of Israel and India's Business Standard, led with his death overnight. [github.com, timesofisrael.com, business-standard.com]",
-  "as_of": "2026-12-01",
-  "sources": [
-   "https://247wallst.com/investing/2026/12/01/warren-buffett-dies-at-96-10000-in-berkshire-in-1964-grew-to-about-697-million/",
-   "https://dailydigest.com/archive/2026/12/02/",
-   "https://github.com/srinikhil-07/business-news-digest/issues/32",
-   "https://iol.co.za/news/world/2026-12-02-investing-legend-warren-buffett-dead-at-96/",
-   "https://www.business-standard.com/markets/news/stocks-to-watch-december-2-tata-steel-apl-apollo-paytm-emcure-pharma-eicher-cesc-126120200098_1.html",
-   "https://www.cbsnews.com/news/greg-abel-berkshire-hathaway-warren-buffett-successor/",
-   "https://www.npr.org/2026/12/01/nx-s1-1001421/warren-buffett-investor-obituary-berkshire-hathaway",
-   "https://www.timesofisrael.com/liveblog-december-02-2026/"
-  ]
- }
+ "item_id": "monsoon-economy"
 }
