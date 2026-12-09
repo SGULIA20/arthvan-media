@@ -1,63 +1,46 @@
 {
- "date": "2026-12-07",
+ "date": "2026-12-09",
  "asked": true,
  "item": {
-  "id": "live-us-stocks-23-hour-trading",
+  "id": "live-samsung-modexus-cooling-14-5bn",
   "pillar": "trend",
-  "hook": "Since 9 p.m. New York time last night, US stocks trade 23 hours a day. The quiet hours after the evening close are gone.",
-  "body": "Last night at 9 p.m. New York time, Nasdaq and NYSE Arca began trading US-listed stocks 23 hours a day, five days a week. The new session runs until 4 a.m., when premarket opens.\n\nWhy now? Access: New York's night is Asia's working day. The plumbing came first. The SEC tied its approval to the consolidated price feeds running round the clock, and they started the same night.\n\nThe lesson for boards and CFOs is timing. The late-evening and Sunday-night window, where results, profit warnings and deals waited for a morning audience, now trades. A night-time statement is priced before your analysts have read it. Disclosure calendars, sign-off chains and the on-call list need rewriting.\n\nMy view: the risk is not an overnight price. It is a disclosure process built for a market that slept.",
-  "question": "Should listed companies now publish results and major news only during regular trading hours, when the most investors are watching, or keep evening releases that give readers time?",
+  "hook": "Samsung just agreed to pay about $14.5bn in cash for a company that keeps data centres cool. Not chips. Cooling.",
+  "body": "Samsung has agreed to buy Modexus, a US maker of cooling systems for data centres, for about $14.5bn in cash. Signed on Tuesday, it still needs approvals. On Wednesday, Samsung's shares fell in Seoul alongside other chip stocks.\n\nWhy pay that for cooling? An AI data centre is limited by power and heat as much as by chips. Whoever removes the heat helps decide how fast capacity gets built. Memory, Samsung's best-known business, swings with every cycle; cooling sells to the same customers on a different rhythm.\n\nThe lesson for a CEO or CFO: look for the constraint in your customer's operation, not only your own, and ask what owning it is worth. Then test the price at half of today's demand.\n\nMy view: owning a scarce capability is strategy. Paying a peak price for it is a bet.",
+  "question": "Is Samsung buying the scarcest link in the AI build-out, or buying at the top of the cycle?",
   "hashtags": [
-   "#CapitalMarkets",
-   "#InvestorRelations",
-   "#CorporateGovernance",
-   "#CFO"
+   "#CapitalAllocation",
+   "#MergersAndAcquisitions",
+   "#DataCentres",
+   "#Strategy"
   ],
   "card": {
-   "title": "US stocks now trade 23 hours a day, five days a week",
+   "title": "Samsung pays for the heat, not the silicon",
    "points": [
-    "First overnight session opened Sunday 6 December, 9 p.m. New York time",
-    "Nasdaq and NYSE Arca run the new session from 9 p.m. to 4 a.m. ET",
-    "The trading day now runs 9 p.m. the night before to 8 p.m. ET",
-    "SEC approval was tied to price feeds running round the clock",
-    "Late-evening and Sunday-night news no longer waits for the morning"
+    "Samsung agreed to buy Modexus for about $14.5bn in cash",
+    "Modexus makes cooling systems for data centres",
+    "Signed Tuesday 8 Dec 2026; the deal still needs approvals",
+    "Samsung shares fell in Seoul with other chip stocks on 9 Dec",
+    "Own the scarce link, or pay a peak price for it?"
    ],
-   "source": "Sidley Austin; AP; CNBC; Massive (SIP notice)"
+   "source": "Samsung/Modexus release via VLSI.kr; Bloomberg via Techmeme; Reuters; AP"
   },
-  "scene": "A darkened corporate boardroom late at night, a single laptop open on the long table with a faint glow of an unlabelled price chart, city lights through floor-to-ceiling windows, an empty chair pushed back; no readable text, no logos, no people.",
+  "scene": "Inside a modern data centre cooling plant at night: a long row of industrial chillers and insulated blue coolant pipes with light condensation, receding towards a glass wall behind which server racks glow faintly; cool blue and steel-grey tones, one sharp focal point on a frosted pipe joint in the foreground, no people, no text, no logos.",
   "visual": {
-   "format": "chart",
-   "why": "A bar chart of session lengths in hours shows at a glance how much trading time the new overnight session adds and how short the remaining pause is.",
-   "chart": "bar",
-   "title": "Seven new hours: US stocks now trade 23 hours a day",
-   "data": [
-    {
-     "label": "New overnight session, 9 p.m. to 4 a.m. ET",
-     "value": 7,
-     "unit": "hours"
-    },
-    {
-     "label": "Premarket, regular and postmarket, 4 a.m. to 8 p.m. ET",
-     "value": 16,
-     "unit": "hours"
-    },
-    {
-     "label": "Pause, 8 p.m. to 9 p.m. ET",
-     "value": 1,
-     "unit": "hours"
-    }
-   ],
-   "period": "One US trading day (Monday to Friday) from the session starting Sunday 6 December 2026, New York time",
-   "source": "Sidley Austin note on exchange rules; Massive SIP notice",
-   "highlight": "New overnight session: 7 hours"
+   "format": "photo",
+   "why": "The story rests on one verified figure and a strategic argument, so a single editorial image of cooling hardware carries it better than a one-bar chart.",
+   "title": "In an AI data centre, the constraint is heat",
+   "data": [],
+   "period": "Deal signed 8 December 2026",
+   "source": "Samsung/Modexus joint release; Bloomberg",
+   "highlight": "about $14.5bn in cash"
   },
-  "facts": "Nasdaq and NYSE Arca began trading US-listed stocks 23 hours a day, five days a week, from 9 p.m. New York time on Sunday 6 December 2026. [sidley.com, krmg.com, cnbc.com]; The new overnight session runs for 7 hours, from 9 p.m. to 4 a.m. ET, when the premarket session begins. [sidley.com, massive.com]; The trading day now runs from 9 p.m. ET the night before to 8 p.m. ET, with premarket, regular and postmarket sessions unchanged from 4 a.m. to 8 p.m. (16 hours) and a 1-hour pause from 8 p.m. to 9 p.m. [massive.com, sidley.com]; The SEC's approval of the 23/5 rules was conditioned on the readiness of the consolidated market data feeds, which began running 23 hours a day on Sunday 6 December 2026. [sidley.com, massive.com]",
-  "as_of": "2026-12-06",
+  "facts": "Samsung has agreed to buy Modexus, a US maker of cooling systems for data centres, for about $14.5bn in cash. [vlsi.kr, rclabs.in]; The agreement was signed on Tuesday 8 December 2026 and the deal has not yet closed; it still needs approvals. [vlsi.kr, rclabs.in]; Samsung Electronics shares fell in Seoul on Wednesday 9 December 2026 alongside other chip stocks such as SK Hynix. [wsls.com, whbl.com]",
+  "as_of": "2026-12-09",
   "sources": [
-   "https://krmg.com/2026/12/06/asian-shares-trade-mixed-as-caution-sets-in-over-ai-related-shares/",
-   "https://massive.com/blog/us-equities-move-to-23-5-trading",
-   "https://www.cnbc.com/2026/12/06/stock-market-today-live-updates.html",
-   "https://www.sidley.com/en/insights/newsupdates/2026/12/235-trading-begins-december-6-a-reminder-for-nasdaq-and-new-york-stock-exchangelisted-companies"
+   "https://daily.rclabs.in/day/2026-12-09",
+   "https://whbl.com/2026/12/08/asian-shares-dip-on-tech-losses-as-nvidia-fed-jitters-weigh/",
+   "https://www.vlsi.kr/en/samsung-modexus-deal-signed-145b-en/",
+   "https://www.wsls.com/business/2026/12/09/asian-stocks-fall-despite-a-rebound-in-technology-shares-on-wall-street/"
   ]
  }
 }
