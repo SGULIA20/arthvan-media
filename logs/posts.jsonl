@@ -314,3 +314,4 @@
 {"date": "2026-12-09", "channel": "linkedin_personal", "item": "live-samsung-modexus-cooling-14-5bn", "pillar": "trend", "hook": "Samsung just agreed to pay about $14.5bn in cash for a company that keeps data centres cool. Not chips. Cooling.", "status": "handed", "format": "picture", "picture_sent": true}
 {"date": "2026-12-10", "app": "waypoint", "item": "mira-voice-posts-hi", "status": "publishing", "kind": "story", "feature": "voice-posts", "sha": "78553580e1ad6461a8c35c97605cafd0f8d93b48", "at": "2026-12-10T14:43:07+00:00"}
 {"date": "2026-12-10", "app": "waypoint", "item": "mira-voice-posts-hi", "status": "published", "kind": "story", "feature": "voice-posts", "sha": "78553580e1ad6461a8c35c97605cafd0f8d93b48", "at": "2026-12-10T14:43:07+00:00", "ids": {"story": "18134104363872958"}}
+{"date": "2026-12-10", "channel": "whatsapp", "item": "mira-voice-posts-hi", "status": "published", "id": "c29dd105-7428-40c7-b06e-c64df58960f8"}
