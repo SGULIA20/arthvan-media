@@ -149,7 +149,8 @@ def test_two_callers_for_the_same_shot_pay_once(tmp_path):
     led = tmp_path / "ledger.json"
     outs = []
     def go():
-        outs.append(broll.clip("same shot", cache=tmp_path / "c", ledger_path=led, generate=slow_generate, token="t", library=tmp_path / "lib"))
+        outs.append(broll.clip("same shot", cache=tmp_path / "c", ledger_path=led, generate=slow_generate, token="t", library=tmp_path / "lib",
+                              today=date(2026, 10, 14)))       # inside the trial window: the 10 Dec stop is tested on its own
     ts = [threading.Thread(target=go) for _ in range(2)]
     [t.start() for t in ts]; [t.join() for t in ts]
     assert len(made) == 1 and len(outs) == 2 and outs[0] == outs[1]                   # one Veo call, one charge, both got the file
