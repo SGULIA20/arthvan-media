@@ -42,6 +42,11 @@ SIZE = (1080, 1350)
 MAX_HOOK, MAX_BODY, MAX_POST = 140, 1000, 1500     # hook: what a phone shows before "...see more" (founder, 25 Oct 2026)
 POST_WEEKDAYS = (0, 2, 4)           # Mon, Wed, Fri (Lagos) only (founder, 29 Oct 2026: daily posts split the same ~360 readers, impressions fell 333 -> 31 a day)
 DOC_WEEKDAYS = ()                   # 21 Nov 2026: no documents; his 25 Oct-21 Nov export gave pictures 127 impressions a post, documents 64
+def _spend(root: Path) -> list:
+    """The Claude cost log goes up with the plan when the writer made one (founder, 12 Dec 2026)."""
+    return ["logs/claude-spend.json"] if (Path(root) / "logs" / "claude-spend.json").exists() else []
+
+
 NEXT = "content/linkedin_next.json"  # the post chosen the evening before, so the founder's picture is made for the post that goes out
 PICTURE_DIR = "inbox/linkedin"       # his picture for a day: inbox/linkedin/<YYYY-MM-DD>.jpg (the bot saves it from a photo captioned "li <date>")
 # founder, 24 Nov 2026: "draft the posts with pics and let me post them. I think personal touch require there. Will fill it on your draft."
@@ -338,14 +343,14 @@ def evening(now_utc: datetime, *, root: Path = ROOT, deps=None, bank: dict = Non
     item = item or choose(day, bank["items"], log, bank["settings"], root)
     if item is None:
         (root / NEXT).write_text(json.dumps({"date": day.isoformat(), "asked": True, "none": True}, indent=1) + "\n")    # told once, not on each evening slot
-        deps.git_publish([NEXT], f"linkedin: nothing passes the checks for {day}")
+        deps.git_publish([NEXT, *_spend(root)], f"linkedin: nothing passes the checks for {day}")
         deps.notify(f"LinkedIn {day}: no post passes the checks, nothing is planned.")
         return 1
     text, tags = build_text(item, bank["settings"])
     in_bank = any(i["id"] == item["id"] for i in bank["items"])
     state = {"date": day.isoformat(), "asked": True, **({"item_id": item["id"]} if in_bank else {"item": item})}
     (root / NEXT).write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n")
-    deps.git_publish([NEXT], f"linkedin: post planned for {day}")
+    deps.git_publish([NEXT, *_spend(root)], f"linkedin: post planned for {day}")
     sources = ("\n\nSources checked:\n" + "\n".join(item["sources"][:4])) if item.get("sources") else ""
     if SELF_POST:
         deps.notify(f"✍️ LinkedIn DRAFT for {day:%a %d %b} ({LABELS[item['pillar']]}). You post this one yourself; best time 08:10 WAT.\n\n"
