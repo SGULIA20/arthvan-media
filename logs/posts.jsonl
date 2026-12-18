@@ -327,3 +327,4 @@
 {"date": "2026-12-16", "app": "scoremybiz", "item": "lumi-notifications-inbox-hi", "status": "publishing", "kind": "story", "feature": "notifications-inbox", "repost": true, "sha": "90d8fa5468604c7f477b05daf63dffedc758846f", "at": "2026-12-16T14:44:10+00:00"}
 {"date": "2026-12-16", "app": "scoremybiz", "item": "lumi-notifications-inbox-hi", "status": "published", "kind": "story", "feature": "notifications-inbox", "repost": true, "sha": "90d8fa5468604c7f477b05daf63dffedc758846f", "at": "2026-12-16T14:44:10+00:00", "ids": {"story": "18093158636287235"}}
 {"date": "2026-12-18", "channel": "linkedin_personal", "item": "dpdp-and-ai", "status": "handed", "format": "picture", "picture_sent": true}
+{"date": "2026-12-18", "app": "waypoint", "item": "mira-daily-path-hi", "status": "publishing", "kind": "story", "feature": "daily-path", "repost": true, "sha": "6838ead8b3550ca1c05aaf3144e6fbbb3f6376d8", "at": "2026-12-18T14:43:35+00:00"}
