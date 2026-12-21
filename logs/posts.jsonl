@@ -330,3 +330,4 @@
 {"date": "2026-12-18", "app": "waypoint", "item": "mira-daily-path-hi", "status": "publishing", "kind": "story", "feature": "daily-path", "repost": true, "sha": "6838ead8b3550ca1c05aaf3144e6fbbb3f6376d8", "at": "2026-12-18T14:43:35+00:00"}
 {"date": "2026-12-18", "app": "waypoint", "item": "mira-daily-path-hi", "status": "published", "kind": "story", "feature": "daily-path", "repost": true, "sha": "6838ead8b3550ca1c05aaf3144e6fbbb3f6376d8", "at": "2026-12-18T14:43:35+00:00", "ids": {"story": "18172290607483565"}}
 {"date": "2026-12-21", "channel": "linkedin_personal", "item": "india-two-time-zones", "status": "handed", "format": "picture", "picture_sent": true}
+{"date": "2026-12-21", "app": "scoremybiz", "item": "lumi-reminders-in-my-words-hi", "status": "publishing", "kind": "story", "feature": "reminders-in-my-words", "repost": true, "sha": "8b4056112ab95e6b4548e193fc19d5e9ebe1aaa6", "at": "2026-12-21T14:43:55+00:00"}
