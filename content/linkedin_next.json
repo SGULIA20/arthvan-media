@@ -1,5 +1,31 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-25",
  "asked": true,
- "item_id": "sunk-cost-concorde"
+ "item": {
+  "id": "live-2026-12-25",
+  "pillar": "history",
+  "hook": "In December 1914, soldiers stopped a war for Christmas. Their own commanders moved fast to stop it happening again.",
+  "body": "On Christmas Eve 1914, along parts of the Western Front, British and German soldiers stopped shooting. They sang, crossed no man's land, swapped food and buttons, and buried their dead together. Some historians put the number involved at around 100,000, though nobody counted.\n\nNo general ordered it. It spread trench to trench, one small gesture answered by another.\n\nCommanders on both sides moved quickly to stop it. By Christmas 1915, strongly worded orders had made truces far rarer.\n\nThe business lesson is uncomfortable. Trust between people on the ground can form faster than any policy from the top, and it can be shut down just as fast by a memo.\n\nMost culture programmes try to push trust down from head office. The real thing usually grows sideways, between peers. A leader's job is to notice it and protect it.",
+  "question": "Where have you seen trust grow sideways in a team, and what killed it or kept it alive?",
+  "hashtags": [
+   "#Leadership",
+   "#History",
+   "#Culture",
+   "#Trust"
+  ],
+  "card": {
+   "title": "The truce no general ordered"
+  },
+  "facts": "1914, Christmas Eve, Western Front: Imperial War Museum. Around 100,000 is an estimate (The Gazette; History.co.uk says the exact number cannot be known). 1915 truces rarer, partly because of strongly worded orders: Wikipedia citing histories; IWM says high command stepped in at once.",
+  "sources": [
+   "https://www.iwm.org.uk/history/the-real-story-of-the-christmas-truce",
+   "https://www.thegazette.co.uk/all-notices/content/287",
+   "https://www.history.co.uk/articles/the-christmas-truce-of-1914",
+   "https://en.wikipedia.org/wiki/Christmas_truce"
+  ],
+  "topic": "Christmas truce of 1914",
+  "lesson": "Trust grows sideways between peers faster than any policy from the top; leaders must protect it.",
+  "why": "It is Christmas Day, and the truce is a rare case study of trust forming without any leader's order, then being stopped by one. It speaks to anyone who runs culture programmes.",
+  "scene": "a quiet frozen First World War trench at dawn on Christmas morning, frost on sandbags, a small candle lit on the parapet, mist over an empty field, no people"
+ }
 }

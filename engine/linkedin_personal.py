@@ -26,15 +26,26 @@ from .lint import _phrase_pattern
 CYCLE = ("case", "markets", "tools", "news", "leadership", "africa", "failure")
 LIVE = ("markets", "news")           # need same-day facts: written the evening before behind a fact gate, never taken from the bank
 CYCLE_START = date(2026, 11, 23)     # the first post under the brief (a Monday)
-PILLARS = CYCLE + ("model", "finance", "ai", "world", "founder", "trend")
+# founder, 23 Dec 2026 ('yes option B'): the founder's 13 categories; a Claude session on his plan researches and writes each Mon/Wed/Fri
+# post (docs/linkedin-session.md), the engine draws a realistic 4:5 photo with a short headline and posts it at 08:00 WAT.
+BRIEF13 = ("leadership", "strategy", "manufacturing", "finance", "economy", "tech", "interviews", "headlines", "history",
+           "situations", "career", "books", "human")
+CORE = ("manufacturing", "finance")   # his own background: at most one post a week here, so 2-3 of the 3 weekly posts go wider
+HISTORY_DAYS = 30
+PILLARS = tuple(dict.fromkeys(CYCLE + ("model", "finance", "ai", "world", "founder", "trend") + BRIEF13))
 TREND_FIRST = True                   # founder, 25 Nov 2026 ("free to choose any topic worldwide"): each post starts from the week's most talked-about
                                      # business story, written the evening before behind the same fact gate; the day's category is the fallback
 LABELS = {"case": "Case study", "markets": "Markets", "tools": "Management tools", "news": "Business news", "leadership": "Leadership",
           "africa": "Africa and emerging markets", "failure": "Business failures",
           "model": "Business model", "finance": "Finance", "ai": "AI for finance", "world": "World", "founder": "Founder notes",
+          "strategy": "Business and strategy", "manufacturing": "Manufacturing", "economy": "Global economy", "tech": "Technology and AI",
+          "interviews": "Interviews", "headlines": "Global headlines", "history": "History and lessons", "situations": "Real-life situations",
+          "career": "Career growth", "books": "Books and research", "human": "Human stories",
           "trend": "This week's talking point"}
 ACCENTS = {"case": "#F5B700", "markets": "#5EEAD4", "tools": "#C4B5FD", "news": "#FF9A7A", "leadership": "#7DD3FC", "africa": "#86EFAC",
-           "failure": "#FCA5A5", "model": "#F5B700", "finance": "#5EEAD4", "ai": "#C4B5FD", "world": "#FF9A7A", "founder": "#7DD3FC", "trend": "#F5B700"}
+           "failure": "#FCA5A5", "model": "#F5B700", "finance": "#5EEAD4", "ai": "#C4B5FD", "world": "#FF9A7A", "founder": "#7DD3FC", "trend": "#F5B700",
+           "strategy": "#F5B700", "manufacturing": "#86EFAC", "economy": "#5EEAD4", "tech": "#C4B5FD", "interviews": "#7DD3FC", "headlines": "#FF9A7A",
+           "history": "#F5B700", "situations": "#FCA5A5", "career": "#86EFAC", "books": "#C4B5FD", "human": "#FF9A7A"}
 CHANNEL = "linkedin_personal"
 BANK = ROOT / "content" / "linkedin_personal.json"
 TEMPLATE = ROOT / "engine" / "templates" / "linkedin_card.html"
@@ -51,7 +62,8 @@ NEXT = "content/linkedin_next.json"  # the post chosen the evening before, so th
 PICTURE_DIR = "inbox/linkedin"       # his picture for a day: inbox/linkedin/<YYYY-MM-DD>.jpg (the bot saves it from a photo captioned "li <date>")
 # founder, 24 Nov 2026: "draft the posts with pics and let me post them. I think personal touch require there. Will fill it on your draft."
 # Nothing is posted through the API any more: the evening message is his draft, the morning run hands him the text and the picture.
-SELF_POST = True
+SELF_POST = True                     # 23 Dec 2026: becomes False (the engine posts itself) once the founder approves the sample
+SESSION_WRITES = True                # 23 Dec 2026: when the engine posts, only the session's post goes out; no bank fallback
 DONE = ("published", "handed")       # a draft handed to him counts as used: the same post is not drafted again
 TOUCH = {"case": "where you have seen this in a company you worked in or advised",
          "markets": "what this changes this week for your own business or the ones you advise",
@@ -134,7 +146,7 @@ def lint_personal(item: dict, settings: dict) -> list:
     if len(str(item.get("body") or "")) > MAX_BODY:
         problems.append(f"body longer than {MAX_BODY} characters")
     words = len(str(item.get("body") or "").split())
-    if item.get("pillar") in CYCLE + ("trend",) and not BODY_WORDS[0] <= words <= BODY_WORDS[1]:
+    if (item.get("pillar") in CYCLE + ("trend",) or str(item.get("id", "")).startswith("live-")) and not BODY_WORDS[0] <= words <= BODY_WORDS[1]:
         problems.append(f"body is {words} words, need {BODY_WORDS[0]} to {BODY_WORDS[1]}")
     if not str(item.get("question") or "").rstrip().endswith("?"):
         problems.append("question must end with a question mark")
@@ -420,6 +432,165 @@ def render_cards(item: dict, out_dir: Path) -> list:
     return paths
 
 
+# ---------- the photo (23 Dec 2026) ----------
+PHOTO_TEMPLATE = ROOT / "engine" / "templates" / "linkedin_photo.html"
+PHOTO_MODEL = "gemini-3.1-flash-lite-image"             # about Rs 3 a picture, the same model as the app pictures
+
+
+def _gemini_photo(prompt: str, out: Path, key: str = None, tries: int = 3) -> Path:
+    """One 4:5 photograph from Google's image model into `out`."""
+    import base64, urllib.error, urllib.request
+    from . import illustrate, tts
+    key = key or tts.api_key()
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY is not set")
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
+                       "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "4:5"}}}).encode()
+    last = ""
+    for attempt in range(tries):
+        req = urllib.request.Request(illustrate.API.format(model=PHOTO_MODEL), data=body, method="POST",
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=180, context=illustrate._CTX) as r:
+                res = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}: {e.read().decode(errors='replace')[:200]}".replace(key, "<key>")
+        except Exception as e:                            # noqa: BLE001
+            last = f"{type(e).__name__}: {str(e)[:150]}".replace(key, "<key>")
+        else:
+            for c in res.get("candidates", []):
+                for p in (c.get("content") or {}).get("parts", []):
+                    blob = p.get("inlineData") or p.get("inline_data")
+                    if blob and blob.get("data"):
+                        out.parent.mkdir(parents=True, exist_ok=True)
+                        out.write_bytes(base64.b64decode(blob["data"]))
+                        illustrate.record_spend(PHOTO_MODEL)
+                        return out
+            last = "no picture in the reply: " + json.dumps(res)[:200]
+        time.sleep(10 * (attempt + 1))
+    raise RuntimeError(last)
+
+
+def photo_card(item: dict, out_dir: Path) -> list:
+    """The post's picture: a realistic 4:5 photograph of item['scene'] with the headline (card title) in large type and the
+    category, nothing else. Raises when the photo or the render fails; the caller then uses the drawn card."""
+    from playwright.sync_api import sync_playwright
+    from .render import verify_image
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    raw = _gemini_photo(image_prompt(item), out_dir / "photo_raw.png")
+    c = (cards(item) or [{}])[0] if (item.get("card") or item.get("slides")) else {}
+    data = {"photo": raw.resolve().as_uri(), "title": c.get("title") or item["hook"], "kicker": LABELS.get(item["pillar"], ""),
+            "accent": ACCENTS.get(item["pillar"], "#F5B700"), "name": "Sanjeev Gulia"}
+    jpg = out_dir / "photo_1.jpg"
+    with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
+        browser = p.chromium.launch(args=["--allow-file-access-from-files"])
+        try:
+            page = browser.new_page(viewport={"width": SIZE[0], "height": SIZE[1]}, device_scale_factor=1)
+            page.add_init_script(f"window.CARD={json.dumps(data)};")
+            page.goto(PHOTO_TEMPLATE.as_uri())
+            page.evaluate("document.fonts.ready")
+            page.wait_for_function("document.getElementById('bg').complete && document.getElementById('bg').naturalWidth > 0", timeout=15000)
+            png = Path(tmp) / "p.png"
+            page.screenshot(path=str(png))
+        finally:
+            browser.close()
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(png), "-q:v", "2", "-pix_fmt", "yuvj420p", str(jpg)], check=True)
+    problems = verify_image(jpg, *SIZE)
+    if problems:
+        raise RuntimeError("; ".join(problems))
+    return [jpg]
+
+
+def _photo_or_none(deps, item: dict, out_dir: Path):
+    try:
+        return deps.photo(item, out_dir)
+    except Exception as e:                                # noqa: BLE001  the drawn card goes out instead
+        print(f"photo failed, using the drawn card: {type(e).__name__}: {str(e)[:200]}")
+        return None
+
+
+# ---------- the session's post: checks and history (23 Dec 2026) ----------
+_WORD = re.compile(r"[a-z0-9]+")
+_STOP = set("the a an of and or to in on for is are was were be by with at from as it its this that how why what when who new".split())
+
+
+def _words(text: str) -> set:
+    return {w for w in _WORD.findall(str(text).lower()) if w not in _STOP and len(w) > 2}
+
+
+def _overlap(a: str, b: str) -> float:
+    x, y = _words(a), _words(b)
+    return len(x & y) / min(len(x), len(y)) if x and y else 0.0
+
+
+def history(root: Path, day: date, days: int = HISTORY_DAYS) -> list:
+    """The posts of the last `days` days before `day` (published or handed over), oldest first: date, category, hook, topic, lesson."""
+    root = Path(root)
+    bank = {i["id"]: i for i in load_personal(root)["items"]}
+    out = []
+    for e in _entries(root / "logs" / "posts.jsonl"):
+        if e.get("channel") != CHANNEL or e.get("status") not in DONE:
+            continue
+        try:
+            d = date.fromisoformat(e["date"])
+        except (KeyError, ValueError):
+            continue
+        if not (day - timedelta(days=days) <= d < day):
+            continue
+        b = bank.get(e.get("item"), {})
+        out.append({"date": e["date"], "pillar": e.get("pillar") or b.get("pillar"), "hook": e.get("hook") or b.get("hook", ""),
+                    "topic": e.get("topic", ""), "lesson": e.get("lesson", "")})
+    return out
+
+
+def check_session_post(item: dict, day: date, root: Path, settings: dict) -> list:
+    """What stops the session's post from going out on `day`; empty means it may go."""
+    problems = list(lint_personal(item, settings))
+    if item.get("pillar") not in BRIEF13:
+        problems.append(f"category must be one of {', '.join(BRIEF13)}")
+    if not str(item.get("id", "")).startswith("live-"):
+        problems.append("id must start with live-")
+    for k in ("topic", "lesson", "why", "scene"):
+        if not str(item.get(k) or "").strip():
+            problems.append(f"missing {k}")
+    if not [u for u in item.get("sources") or [] if str(u).startswith("http")]:
+        problems.append("at least one source link (http...) is needed")
+    if day.weekday() not in POST_WEEKDAYS:
+        problems.append(f"{day} is not a posting day (Mon/Wed/Fri)")
+    past = history(root, day)
+    if item.get("pillar") in [h["pillar"] for h in past[-2:]]:
+        problems.append(f"category {item.get('pillar')} was used in one of the last two posts")
+    week = [h for h in past if date.fromisoformat(h["date"]) >= day - timedelta(days=day.weekday())]
+    if item.get("pillar") in CORE and any(h["pillar"] in CORE for h in week):
+        problems.append("this week already had a manufacturing or finance post: pick a subject outside them")
+    for h in past:
+        for mine, theirs, what in ((item.get("topic"), h["topic"] or h["hook"], "topic"), (item.get("hook"), h["hook"], "hook"),
+                                   (item.get("lesson"), h["lesson"], "lesson")):
+            if theirs and _overlap(mine, theirs) >= 0.6:
+                problems.append(f"{what} repeats the post of {h['date']}: {theirs[:80]!r}")
+    return problems
+
+
+def _sample(root: Path, day: date, deps) -> int:
+    """The planned post for `day`, drawn and sent to the founder as a SAMPLE: nothing is posted or logged."""
+    item = planned(root, day)
+    if not item:
+        print(f"no post planned for {day}")
+        return 1
+    bank = load_personal(root)
+    problems = check_session_post(item, day, root, bank["settings"])
+    paths = _photo_or_none(deps, item, root / "out" / "linkedin" / f"sample-{day.isoformat()}") or deps.render_cards(item, root / "out" / "linkedin" / f"sample-{day.isoformat()}")
+    text, tags = build_text(item, bank["settings"])
+    deps.notify(f"🧪 SAMPLE LinkedIn post for {day:%a %d %b} (not posted)\nCategory: {LABELS.get(item['pillar'], item['pillar'])}\n"
+                f"Headline: {(item.get('card') or {}).get('title', '')}\n\n{text}\n\n{' '.join(tags)}\n\nSources:\n"
+                + "\n".join(item.get("sources", [])[:6]) + f"\n\nWhy this topic: {item.get('why', '')}"
+                + (f"\n\n⚠️ Checks: {'; '.join(problems)}" if problems else ""))
+    deps.send_photo(paths[0], "The picture for this sample")
+    print(text, problems)
+    return 0
+
+
 # ---------- the run ----------
 def _git_publish(paths: list, message: str) -> None:
     from .run_daily import git_publish
@@ -479,6 +650,7 @@ class Deps:
     sleep: Callable = time.sleep
     write_live: Callable = field(default_factory=lambda: _write_live)
     review: Callable = field(default_factory=lambda: _review)
+    photo: Callable = field(default_factory=lambda: photo_card)
 
 
 PUSH_TRIES = 3
@@ -534,7 +706,18 @@ def run(mode: str, day: date, *, root: Path = ROOT, env=None, deps: Deps = None,
         if day_status(log, day) in DONE:
             print(f"{day}: personal post already out or handed over, nothing to do")
             return 0
-    item = choose(day, items, log, settings, root)
+    if mode == "post" and not SELF_POST and SESSION_WRITES:
+        item = planned(root, day)
+        problems = lint_personal(item, settings) if item else ["no post was written for today"]
+        if problems:
+            print(f"{day}: nothing to post: {problems}")
+            if day_status(log, day) != "told":
+                deps.notify(f"LinkedIn {day:%a %d %b}: today's post is not ready ({'; '.join(problems)[:200]}). "
+                            "The later runs keep checking until about 11:40 WAT; nothing goes out unless it is ready.")
+                _append(log, {"date": day.isoformat(), "channel": CHANNEL, "status": "told"}); _save_log(deps, log, f"log: {CHANNEL} told {day}")
+            return 0
+    else:
+        item = choose(day, items, log, settings, root)
     if item is None:
         print("every item in the bank failed lint")
         if mode == "post" and day_status(log, day) != "told":       # once a day, not on each of the day's ten runs (24 Nov 2026)
@@ -545,6 +728,7 @@ def run(mode: str, day: date, *, root: Path = ROOT, env=None, deps: Deps = None,
     if str(item["id"]).startswith("live-"):
         entry["pillar"] = item["pillar"]
         entry["hook"] = item["hook"]                              # a live post is not in the bank: its subject is kept here against repeats
+        entry.update({k: item[k] for k in ("topic", "lesson") if item.get(k)})   # the 30-day history the session checks against (23 Dec 2026)
 
     def failed(what: str, e: Exception) -> int:
         print(f"{what} failed: {type(e).__name__}: {e}")
@@ -560,6 +744,8 @@ def run(mode: str, day: date, *, root: Path = ROOT, env=None, deps: Deps = None,
     mine = founder_picture(root, day)
     if mine:                                                  # 21 Nov 2026: the founder's own picture, made from the prompt sent the evening before
         paths = [mine]
+    elif item.get("scene") and (paths := _photo_or_none(deps, item, root / "out" / "linkedin" / day.isoformat())):
+        pass                                                  # 23 Dec 2026: a realistic 4:5 photo with a short headline
     else:
         try:
             paths = deps.render_cards(item, root / "out" / "linkedin" / day.isoformat())
@@ -607,8 +793,11 @@ def run(mode: str, day: date, *, root: Path = ROOT, env=None, deps: Deps = None,
                     "The safety run one hour later may post the same item again: send /pause now and I will sort it out.")
         print(f"published {item['id']} but the log was not pushed: {url}")
         return 1
-    deps.notify(f"LinkedIn post out ({fmt}): {item['hook']}\n{url}\n\n👉 Reply to every comment in the next hour: "
-                "early replies are what make LinkedIn show it to more people.")
+    srcs = ("\n\nSources:\n" + "\n".join(item["sources"][:6])) if item.get("sources") else ""
+    why = f"\n\nWhy this topic: {item['why']}" if item.get("why") else ""
+    deps.notify(f"LinkedIn post out ({LABELS.get(item['pillar'], item['pillar'])}): {item['hook']}\n{url}{srcs}{why}\n\n"
+                "👉 Reply to every comment in the next hour: early replies are what make LinkedIn show it to more people.")
+    deps.send_photo(paths[0], "Today's LinkedIn picture")
     print(f"published {item['id']}: {url}")
     return 0
 
@@ -618,12 +807,29 @@ LINKEDIN_EARLIEST = (8, 0)                   # Lagos; the slot is 08:10
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("mode", nargs="?", choices=["render", "prepare", "post", "evening", "trial"], default="render")
+    ap.add_argument("mode", nargs="?", choices=["render", "prepare", "post", "evening", "trial", "history", "check", "sample"], default="render")
     ap.add_argument("--category", choices=LIVE + ("trend",), default="markets", help="trial: which live category to write a sample of")
     ap.add_argument("--date", default="")
     a = ap.parse_args(argv)
     if a.mode == "evening":
         return evening(datetime.now(timezone.utc))
+    if a.mode in ("history", "check", "sample"):                 # 23 Dec 2026: the session writer's tools (docs/linkedin-session.md)
+        day = date.fromisoformat(a.date) if a.date else next_post_day(datetime.now(timezone.utc))
+        if a.mode == "history":
+            bank = load_personal()
+            print(json.dumps({"next_post_day": day.isoformat(), "categories": BRIEF13, "core_at_most_one_a_week": CORE,
+                              "last_30_days": history(ROOT, day), "founder_posted_himself": bank["settings"].get("already_posted", [])},
+                             ensure_ascii=False, indent=1))
+            return 0
+        if a.mode == "sample":
+            return _sample(ROOT, day, Deps())
+        item = planned(ROOT, day)
+        problems = check_session_post(item, day, ROOT, load_personal()["settings"]) if item else [f"{NEXT} has no post for {day}"]
+        print("PASS" if not problems else "FAIL:\n- " + "\n- ".join(problems))
+        if not problems:
+            text, tags = build_text(item, load_personal()["settings"])
+            print(f"\n{text}\n\n{' '.join(tags)}\n\nbody {len(item['body'].split())} words")
+        return 0 if not problems else 1
     if a.mode == "trial":                                          # a sample of a live post, sent to the founder; nothing is saved or posted
         bank, today = load_personal(), lagos_today()
         item, why = _write_live(a.category, today, [i["hook"] for i in bank["items"]][:15] + _own_posts(bank["settings"]), bank["settings"])

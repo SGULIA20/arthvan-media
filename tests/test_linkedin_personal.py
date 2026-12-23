@@ -14,6 +14,8 @@ def _api_posting(monkeypatch, request):
     """The tests below cover the engine posting through the API; since 24 Nov 2026 the founder posts himself (SELF_POST), tested at the end."""
     if "self_post" not in request.node.name:
         monkeypatch.setattr(lp, "SELF_POST", False)
+    if "session" not in request.node.name:
+        monkeypatch.setattr(lp, "SESSION_WRITES", False)       # 23 Dec 2026: the session's own flow is tested at the end
 
 
 def item(**over):
@@ -127,6 +129,9 @@ class Deps:
 
     def sync_repo(self):
         pass
+
+    def send_photo(self, path, caption=""):
+        return True
 
 
 ENV = {"LINKEDIN_ACCESS_TOKEN": "T", "LINKEDIN_PERSON_URN": "urn:li:person:x"}
@@ -361,3 +366,69 @@ def test_self_post_hands_the_draft_and_the_picture_to_the_founder_and_posts_noth
     n = len(sent)
     assert lp.run("post", date(2026, 11, 23), root=tmp_path, env={}, deps=deps, bank=bank) == 0 and len(sent) == n   # the safety run an hour later: silent
     assert "c1" in lp.used_ids(tmp_path / "logs" / "posts.jsonl")                                   # a handed draft is not drafted again
+
+
+# ---------- 23 Dec 2026: a session writes the post, the engine posts it with a photo ----------
+def _session_item(**over):
+    base = {"id": "live-2026-12-28", "pillar": "history", "hook": "In 1970 a broken oxygen tank turned a moon landing into a rescue.",
+            "body": " ".join(["word"] * 120), "question": "What would you have cut first?", "hashtags": ["#Leadership", "#History"],
+            "card": {"title": "Failure is not an option"}, "facts": "Apollo 13 1970: NASA history office", "topic": "Apollo 13 rescue",
+            "lesson": "Under pressure, list what you have before what you lack.", "why": "Crisis lessons travel across industries.",
+            "scene": "a 1970 mission control room", "sources": ["https://www.nasa.gov/history/apollo-13"]}
+    return {**base, **over}
+
+
+def _plan(root, day, it):
+    (root / "content").mkdir(parents=True, exist_ok=True)
+    (root / lp.NEXT).write_text(json.dumps({"date": day.isoformat(), "asked": True, "item": it}))
+
+
+def _log(root, rows):
+    (root / "logs").mkdir(parents=True, exist_ok=True)
+    (root / "logs" / "posts.jsonl").write_text("".join(json.dumps({"channel": lp.CHANNEL, "status": "published", **r}) + "\n" for r in rows))
+
+
+def test_session_post_goes_out_with_the_photo_and_without_a_plan_he_is_told_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(lp, "load_personal", lambda root=None: {"settings": bank()["settings"], "items": []})
+    day = date(2026, 12, 28)
+    sent, posted = [], []
+    deps = lp.Deps(render_cards=lambda item, out: ["card.jpg"], photo=lambda item, out: ["photo.jpg"], notify=sent.append,
+                   post_images=lambda tok, urn, text, tags, paths, alts: posted.append(paths) or "urn:li:share:9",
+                   git_publish=lambda paths, msg: None, sync_repo=lambda: None, send_photo=lambda p, c="": True)
+    assert lp.run("post", day, root=tmp_path, env=ENV, deps=deps, bank=bank()) == 0
+    assert lp.run("post", day, root=tmp_path, env=ENV, deps=deps, bank=bank()) == 0
+    assert posted == [] and len(sent) == 1 and "not ready" in sent[0]
+    _plan(tmp_path, day, _session_item())
+    assert lp.run("post", day, root=tmp_path, env=ENV, deps=deps, bank=bank()) == 0
+    assert posted == [["photo.jpg"]] and "nasa.gov" in sent[-1]
+    last = json.loads((tmp_path / "logs" / "posts.jsonl").read_text().splitlines()[-1])
+    assert last["status"] == "published" and last["topic"] == "Apollo 13 rescue" and last["lesson"]
+
+
+def test_session_photo_failure_falls_back_to_the_drawn_card(tmp_path, monkeypatch):
+    monkeypatch.setattr(lp, "load_personal", lambda root=None: {"settings": bank()["settings"], "items": []})
+    day = date(2026, 12, 28)
+    _plan(tmp_path, day, _session_item())
+    posted = []
+    def boom(item, out): raise RuntimeError("no picture")
+    deps = lp.Deps(render_cards=lambda item, out: ["card.jpg"], photo=boom, notify=lambda m: None,
+                   post_images=lambda tok, urn, text, tags, paths, alts: posted.append(paths) or "urn:li:share:9",
+                   git_publish=lambda paths, msg: None, sync_repo=lambda: None, send_photo=lambda p, c="": True)
+    assert lp.run("post", day, root=tmp_path, env=ENV, deps=deps, bank=bank()) == 0 and posted == [["card.jpg"]]
+
+
+def test_session_check_refuses_repeats_a_second_core_post_and_missing_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(lp, "load_personal", lambda root=None: {"settings": bank()["settings"], "items": []})
+    day, s = date(2026, 12, 30), bank()["settings"]
+    _log(tmp_path, [{"date": "2026-12-25", "pillar": "tech", "hook": "x", "topic": "Apollo 13 rescue"},
+                    {"date": "2026-12-28", "pillar": "finance", "hook": "Cash is a fact, profit is an opinion.", "topic": "cash flow"}])
+    assert lp.check_session_post(_session_item(topic="Christmas truce of 1914", lesson="Trust starts small."), day, tmp_path, s) == []
+    p = lp.check_session_post(_session_item(), day, tmp_path, s)
+    assert any("topic repeats" in x for x in p)
+    p = lp.check_session_post(_session_item(pillar="manufacturing", topic="Toyota andon cord"), day, tmp_path, s)
+    assert any("manufacturing or finance" in x for x in p)
+    p = lp.check_session_post(_session_item(pillar="tech", topic="new topic here"), day, tmp_path, s)
+    assert any("last two posts" in x for x in p)
+    p = lp.check_session_post(_session_item(sources=[], scene="", topic="another subject"), day, tmp_path, s)
+    assert any("source" in x for x in p) and any("scene" in x for x in p)
+    assert any("posting day" in x for x in lp.check_session_post(_session_item(topic="zz yy"), date(2026, 12, 29), tmp_path, s))

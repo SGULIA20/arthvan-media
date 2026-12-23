@@ -5,13 +5,8 @@ name: linkedin-evening
 # Until then this ran the evening before, hence the file's name. The engine writes once per post and does nothing on other days or
 # after 08:00, so several slots are safe: GitHub's own schedule is often late, which is why the first slot is 05:07 Lagos.
 on:
-  schedule:
-    - cron: '7 4 * * 1,3,5'
-    - cron: '37 4 * * 1,3,5'
-    - cron: '7 5 * * 1,3,5'
-    - cron: '37 5 * * 1,3,5'
-    - cron: '7 6 * * 1,3,5'
-    - cron: '37 6 * * 1,3,5'
+  # 23 Dec 2026 (founder, 'yes option B'): no schedule. A Claude session on his plan writes the post (docs/linkedin-session.md);
+  # this API writer cost $1.5-3.5 a post. Start it by hand only.
   workflow_dispatch:
     inputs:
       trial:
