@@ -13,6 +13,9 @@ photo with the headline and posts it to his LinkedIn. If no checked post is in p
 - Real facts only: every figure, date and quote verified on a credible page (Reuters, Bloomberg, BBC, FT, HBR, McKinsey, World Bank,
   IMF, the company's own filings, a primary source). Never invent a statistic, a quote, an interview or a personal experience.
   Keep confirmed facts apart from estimates and opinions ("an estimated", "analysts expect").
+- Tell it as a story (founder, 23 Dec 2026: 'make it in easy humanise english language, relatable story'): open on a scene, a
+  moment or a person, in short sentences a school student could read; then the turn; then link it to everyday office life the
+  reader has seen themselves; end on a short, punchy line and an easy question about the reader's own work. Never a lecture.
 - Simple, human English; no corporate jargon, no motivational quotes, no "In today's fast-paced world", no em-dash, at most one emoji.
   A CEO or COO should learn something new. One practical takeaway.
 - Picture: a realistic editorial photograph (the `scene`), no real person's face, no logos, no text in the photo. The engine writes

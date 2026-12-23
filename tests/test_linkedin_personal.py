@@ -12,8 +12,7 @@ DAY = date(2026, 10, 19)                 # a Monday: LinkedIn posts Mon/Wed/Fri 
 @pytest.fixture(autouse=True)
 def _api_posting(monkeypatch, request):
     """The tests below cover the engine posting through the API; since 24 Nov 2026 the founder posts himself (SELF_POST), tested at the end."""
-    if "self_post" not in request.node.name:
-        monkeypatch.setattr(lp, "SELF_POST", False)
+    monkeypatch.setattr(lp, "SELF_POST", "self_post" in request.node.name)
     if "session" not in request.node.name:
         monkeypatch.setattr(lp, "SESSION_WRITES", False)       # 23 Dec 2026: the session's own flow is tested at the end
 

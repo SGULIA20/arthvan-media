@@ -62,7 +62,7 @@ NEXT = "content/linkedin_next.json"  # the post chosen the evening before, so th
 PICTURE_DIR = "inbox/linkedin"       # his picture for a day: inbox/linkedin/<YYYY-MM-DD>.jpg (the bot saves it from a photo captioned "li <date>")
 # founder, 24 Nov 2026: "draft the posts with pics and let me post them. I think personal touch require there. Will fill it on your draft."
 # Nothing is posted through the API any more: the evening message is his draft, the morning run hands him the text and the picture.
-SELF_POST = True                     # 23 Dec 2026: becomes False (the engine posts itself) once the founder approves the sample
+SELF_POST = False                    # founder, 23 Dec 2026: 'yes automise for direct posting': the engine posts the session's post itself
 SESSION_WRITES = True                # 23 Dec 2026: when the engine posts, only the session's post goes out; no bank fallback
 DONE = ("published", "handed")       # a draft handed to him counts as used: the same post is not drafted again
 TOUCH = {"case": "where you have seen this in a company you worked in or advised",
