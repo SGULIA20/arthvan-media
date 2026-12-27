@@ -291,6 +291,33 @@ def scheduled_story(root: Path, day: date, log: Path = None):
     return min(fresh or cands, key=lambda s: s["post_on"])
 
 
+REPOST_DAYS = (0, 2, 4)                # Mon, Wed, Fri (founder, 11 Dec 2026: 'repost old app reels', once the calendar ran out)
+REPOST_GAP_DAYS = 14                   # a Reel is never reposted within two weeks of its last Instagram post
+REPOST_CHANNELS = ("facebook",)        # a repost goes to Instagram and Facebook only: no YouTube re-upload, no WhatsApp or Telegram repeat, no Threads
+
+
+def repost_story(root: Path, day: date, log: Path):
+    """On a repost day with no new story Reel: the finished app Reel whose last Instagram post is oldest (at least REPOST_GAP_DAYS
+    ago), the other app than the last Reel posted when one is free. None on other days or when every Reel went out too recently."""
+    if day.weekday() not in REPOST_DAYS:
+        return None
+    last, last_app = {}, None
+    for e in _entries(log):
+        if e.get("status") == "published" and e.get("channel", "instagram") == "instagram" and e.get("date", "") < day.isoformat():
+            last[e.get("item")] = max(last.get(e.get("item"), ""), e.get("date", ""))
+            last_app = e.get("app") or last_app
+    cut = (day - timedelta(days=REPOST_GAP_DAYS)).isoformat()
+    ready = [s for s in load_stories(root) if s["rendered"] and not s["problems"] and last.get(s["id"], "") <= cut]
+    if not ready:
+        return None
+    other = [s for s in ready if s["app"] != last_app] or ready
+    return dict(min(other, key=lambda s: (last.get(s["id"], ""), s["id"])), repost=True)
+
+
+def _repost_chans(chans: dict) -> dict:
+    return {k: v for k, v in chans.items() if k in REPOST_CHANNELS}
+
+
 def recent_features(log: Path, app: str, day: date, days: int = NO_REPEAT_DAYS) -> list:
     """Features the app published on Instagram in the `days` days before `day`, oldest first (bank items and stories alike)."""
     if log is None or not log.exists():
@@ -373,6 +400,7 @@ def _run_story(st: dict, day: date, root: Path, env, deps: Deps, apps: dict, log
         if mode == "prepare":
             return 0
         entry = {"date": day.isoformat(), "app": st["app"], "item": st["id"], "status": "publishing", "kind": "story", "feature": st.get("feature"),
+                 **({"repost": True} if st.get("repost") else {}),
                  "sha": deps.head_sha(), "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         _append(log, entry); deps.git_publish([log], f"log: publishing {day}")
         try:
@@ -460,6 +488,8 @@ def run(mode: str, day: date, *, root: Path = ROOT, env=None, deps: Deps = None,
     if mode == "post":
         deps.sync_repo()
         status = day_status(log, day)
+        if any(e.get("date") == day.isoformat() and e.get("repost") for e in _entries(log)):
+            chans = _repost_chans(chans)                                # a repost day's retry stays on Instagram and Facebook
         if status == "published":
             missing = _missing(chans, log, day)
             if missing:
@@ -478,6 +508,10 @@ def run(mode: str, day: date, *, root: Path = ROOT, env=None, deps: Deps = None,
             return 0
         return _run_story(story, day, root, env, deps, apps, log, chans, token, ig_id, mode)
     if production_mode() == "stories":                 # founder, 19 Oct 2026: only story Reels go out; no graphics set fills a gap
+        again = repost_story(root, day, log)
+        if again is not None:                          # founder, 11 Dec 2026: 'repost old app reels'
+            print(f"{day}: no new story Reel; reposting {again['id']}")
+            return _run_story(again, day, root, env, deps, apps, log, _repost_chans(chans), token, ig_id, mode)
         print(f"{day}: no story Reel is scheduled and production mode is 'stories': nothing posted today")
         return 0
     sel = None

@@ -642,3 +642,45 @@ def test_a_run_that_fires_before_its_slot_posts_nothing(monkeypatch):
     assert run_daily.main(["--mode", "post", "--date", "2026-11-20"], now=datetime(2026, 11, 19, 23, 14, tzinfo=timezone.utc)) == 0
     assert len(called) == 2                                                                              # a date given by hand is obeyed
 
+
+
+def _old_reels(tmp_path, posted: dict):
+    (tmp_path / "stories" / "out").mkdir(parents=True, exist_ok=True)
+    for sid, app in (("lumi-a-hi", "scoremybiz"), ("lumi-b-hi", "scoremybiz"), ("mira-c-hi", "waypoint")):
+        (tmp_path / "stories" / "out" / f"{sid}.mp4").write_bytes(b"v" * 100)
+        (tmp_path / "stories" / f"{sid.replace('-', '_')}.json").write_text(json.dumps({
+            "id": sid, "app": app, "post_on": "2026-11-01", "character": sid.split("-")[0], "caption": "Cap", "hashtags": ["#A"], "title": "T"}))
+    log_path(tmp_path).parent.mkdir(parents=True, exist_ok=True)
+    with log_path(tmp_path).open("a") as f:
+        for sid, (day, app) in posted.items():
+            f.write(json.dumps({"date": day, "app": app, "item": sid, "status": "published", "kind": "story"}) + "\n")
+
+
+def test_when_the_calendar_runs_out_an_old_app_reel_is_reposted_on_mon_wed_fri_only(tmp_path, monkeypatch):
+    """Founder, 11 Dec 2026: 'repost old app reels'."""
+    import engine.run_daily as rd
+    monkeypatch.setattr(rd, "production_mode", lambda path=None: "stories")
+    w = World(tmp_path)
+    _old_reels(tmp_path, {"lumi-a-hi": ("2026-11-20", "scoremybiz"), "mira-c-hi": ("2026-11-25", "waypoint"),
+                          "lumi-b-hi": ("2026-12-10", "scoremybiz")})
+    reels, yt = [], []
+    w.deps.post_facebook_reel = lambda cfg, path, text: reels.append(text) or "R1"
+    w.deps.post_facebook_story = lambda cfg, path: "S1"
+    w.deps.post_youtube = lambda *a, **k: yt.append(a) or "V"
+    env = dict(ENV, FB_PAGE_ID="PG", FB_PAGE_ACCESS_TOKEN="T", THREADS_ACCESS_TOKEN="th", THREADS_USER_ID="77",
+               YT_CLIENT_ID="c", YT_CLIENT_SECRET="s", YT_SGLEARNING_REFRESH_TOKEN="a", YT_ARTHVAN_REFRESH_TOKEN="b")
+    assert go(w, env=env, day=date(2026, 12, 12)) == 0 and w.count("publish") == 0          # Saturday: no repost
+    assert go(w, env=env, day=date(2026, 12, 14)) == 0 and w.count("publish") == 1          # Monday
+    e = last_entry(tmp_path, "instagram")
+    assert e["item"] == "mira-c-hi" and e.get("repost")      # the other app than the last post, oldest of its turn; lumi-b went out 4 days ago
+    assert len(reels) == 1 and yt == [] and "threads" not in log_path(tmp_path).read_text()    # Instagram and Facebook only
+    assert go(w, env=env, day=date(2026, 12, 14)) == 0 and w.count("publish") == 1 and yt == []   # never twice, retry stays narrow
+    assert go(w, env=env, day=date(2026, 12, 16)) == 0 and last_entry(tmp_path, "instagram")["item"] == "lumi-a-hi"
+
+
+def test_no_reel_is_reposted_within_two_weeks_of_its_last_post(tmp_path, monkeypatch):
+    import engine.run_daily as rd
+    monkeypatch.setattr(rd, "production_mode", lambda path=None: "stories")
+    w = World(tmp_path)
+    _old_reels(tmp_path, {s: ("2026-12-05", a) for s, a in (("lumi-a-hi", "scoremybiz"), ("lumi-b-hi", "scoremybiz"), ("mira-c-hi", "waypoint"))})
+    assert go(w, day=date(2026, 12, 14)) == 0 and w.count("publish") == 0

@@ -28,6 +28,28 @@ from .config import ROOT
 MODEL = os.environ.get("LINKEDIN_LIVE_MODEL", "claude-opus-5-5")
 API = "https://api.anthropic.com/v1/messages"
 SEARCH = {"type": "web_search_20260209", "name": "web_search", "max_uses": 8}
+SPEND = "logs/claude-spend.json"          # founder, 12 Dec 2026: every Claude call records its cost
+USD_PER_M = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
+USD_PER_SEARCH = 0.01
+
+
+def record_spend(usage: dict, model: str, root: Path = ROOT, today: date = None) -> None:
+    """Adds one request's cost to logs/claude-spend.json ({day: {"usd", "requests"}}); only on GitHub, so tests write nothing."""
+    if os.environ.get("GITHUB_ACTIONS") != "true" and root == ROOT:
+        return
+    try:
+        i, o = USD_PER_M.get(model, (4.0, 20.0))
+        usd = (usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0)) * i / 1e6 \
+            + usage.get("cache_read_input_tokens", 0) * i / 10 / 1e6 + usage.get("output_tokens", 0) * o / 1e6 \
+            + (usage.get("server_tool_use") or {}).get("web_search_requests", 0) * USD_PER_SEARCH
+        path = Path(root) / SPEND
+        data = json.loads(path.read_text()) if path.exists() else {}
+        day = data.setdefault((today or date.today()).isoformat(), {"usd": 0.0, "requests": 0})
+        day["usd"], day["requests"] = round(day["usd"] + usd, 6), day["requests"] + 1
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+    except Exception:
+        pass
 CHECK_SEARCHES = 20                    # 21 Nov 2026: the second check ran out of its 8 searches before it had confirmed every claim
 MAX_CLAIMS = 5                         # a short post rests on a few facts; more than this cannot be checked properly in one pass
 MAX_TURNS = 4                          # a long search turn can pause; it is resumed this many times at most
@@ -83,7 +105,7 @@ def call(messages: list, system: str, key: str = None, model: str = MODEL, searc
         raise LiveError("ANTHROPIC_API_KEY is not set")
     messages, urls, text = list(messages), set(), ""
     for _ in range(MAX_TURNS):
-        body = {"model": model, "max_tokens": 16000, "system": system, "messages": messages, "output_config": {"effort": "high"},
+        body = {"model": model, "max_tokens": 16000, "system": system, "messages": messages, "output_config": {"effort": "medium"},
                 **({"tools": [{**SEARCH, "max_uses": searches}]} if searches else {})}
         req = urllib.request.Request(API, data=json.dumps(body).encode(), method="POST",
                                      headers={"content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"})
@@ -92,6 +114,7 @@ def call(messages: list, system: str, key: str = None, model: str = MODEL, searc
                 d = json.load(r)
         except urllib.error.HTTPError as e:
             raise LiveError(f"Claude failed ({e.code}): {e.read()[:200].decode(errors='replace').replace(key, '<key>')}")
+        record_spend(d.get("usage") or {}, model)
         for b in d.get("content", []):
             if b.get("type") == "web_search_tool_result" and isinstance(b.get("content"), list):    # an error comes as an object, not a list
                 urls |= {r.get("url") for r in b["content"] if r.get("type") == "web_search_result" and r.get("url")}
