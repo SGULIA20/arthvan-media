@@ -1,31 +1,32 @@
 {
- "date": "2026-12-25",
+ "date": "2026-12-28",
  "asked": true,
  "item": {
-  "id": "live-2026-12-25",
-  "pillar": "history",
-  "hook": "Christmas Eve, 1914. Two armies in freezing, muddy trenches. Then someone started singing.",
-  "body": "The Germans sang carols. The British sang back.\n\nBy morning, soldiers from both sides climbed out and met in no man's land. They shook hands, swapped cigarettes, food and buttons, and buried their dead together. In some places they even kicked a football around.\n\nNobody ordered this. It started with small things: a song, a shout across the mud, a candle on a trench wall. Historians think up to 100,000 men took part, though nobody counted.\n\nThe generals were not happy. Orders came down fast, and by the next Christmas it hardly happened.\n\nMost of us have seen a smaller version of this at work. The best teamwork rarely starts with a memo or a culture workshop. It starts when one person makes the first move.\n\nA boss cannot order trust. But a boss can kill it with one email.",
-  "question": "In the best team you ever worked in, who made the first move?",
+  "id": "live-2026-12-28",
+  "pillar": "manufacturing",
+  "hook": "GM closed its worst car plant in 1982. Two years later, mostly the same workers were building some of GM's best cars.",
+  "body": "Fremont, California, early 1980s. On many days more than one worker in five did not turn up at the GM car plant. Its cars were among the worst GM built. In 1982 GM shut it down.\n\nThen GM and Toyota reopened it together as NUMMI. They hired back mostly the same people. More than 85 percent of the first team had been laid off from the old plant.\n\nWithin about a year, absenteeism fell to around 2 percent. Quality went from GM's worst to among its best.\n\nWhat changed? A cord above every work station. Pull it and a team leader came to help. If it could not be fixed, the line stopped. At the old plant, stopping the line got you in trouble.\n\nMost offices have the same problem. People spot the mistake early and stay quiet.\n\nBad results are often a system problem, not a people problem.",
+  "question": "In your team, what happens to the person who raises a problem early?",
   "hashtags": [
+   "#SGLearning",
+   "#Manufacturing",
    "#Leadership",
-   "#Teamwork",
-   "#History",
-   "#Trust"
+   "#LeanThinking",
+   "#WorkCulture"
   ],
   "card": {
-   "title": "Nobody ordered this truce"
+   "title": "Same workers. New system. Worst plant to best."
   },
-  "facts": "1914, Christmas Eve, Western Front: Imperial War Museum. Around 100,000 is an estimate (The Gazette; History.co.uk says the exact number cannot be known). 1915 truces rarer, partly because of strongly worded orders: Wikipedia citing histories; IWM says high command stepped in at once.",
+  "facts": "Plant closed 1982, NUMMI opened 1984 (This American Life ep. 403; Wikipedia NUMMI). Over 85% of the initial workforce were laid-off Fremont workers (Wikipedia; This American Life). Absenteeism routinely over 20% before, fell to a steady 2%; worst quality in GM system before (John Shook, MIT Sloan Management Review). Worst to one of the best in GM in about a year with the same workers (Forbes summary of Shook's MIT SMR article). Andon cord: first pull alerts the team leader, line stops if not fixed (MIT SMR; Yale Global).",
   "sources": [
-   "https://www.iwm.org.uk/history/the-real-story-of-the-christmas-truce",
-   "https://www.thegazette.co.uk/all-notices/content/287",
-   "https://www.history.co.uk/articles/the-christmas-truce-of-1914",
-   "https://en.wikipedia.org/wiki/Christmas_truce"
+   "https://sloanreview.mit.edu/article/how-to-change-a-culture-lessons-from-nummi/",
+   "https://www.forbes.com/2010/03/03/gm-toyota-nummi-leadership-managing-mitsloan.html",
+   "https://www.thisamericanlife.org/403/transcript",
+   "https://en.wikipedia.org/wiki/NUMMI"
   ],
-  "topic": "Christmas truce of 1914",
-  "lesson": "Trust starts with one person's first move; a boss cannot order it but can kill it.",
-  "why": "It is Christmas Day, and the truce is a rare case study of trust forming without any leader's order, then being stopped by one. It speaks to anyone who runs culture programmes.",
-  "scene": "a frozen First World War trench at dawn on Christmas morning, frost on sandbags, a single candle and a small Christmas tree on the trench wall, mist over an empty field, no people"
+  "topic": "NUMMI: GM's worst plant turned around by Toyota's system",
+  "lesson": "When the same people do far better under a new system, the problem was the system; give people a safe way to raise problems early.",
+  "why": "Every manager blames people for bad results; NUMMI is the cleanest proof that the way work is set up, and whether speaking up is safe, matters more.",
+  "scene": "A car assembly line inside a large factory, a yellow pull cord running above the work stations, workers in plain overalls seen from behind and side, warm industrial light, no logos, no text, no recognisable faces"
  }
 }
