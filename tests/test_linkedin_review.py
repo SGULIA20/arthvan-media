@@ -71,7 +71,8 @@ def test_the_chosen_opening_is_the_one_the_second_check_judges(tmp_path):
     assert "Hook: Gold lost 4 percent in a week while" in seen[2]
 
 
-def test_the_evening_tries_the_talking_point_first_and_falls_back_to_the_days_category(tmp_path):
+def test_the_evening_tries_the_talking_point_first_and_falls_back_to_the_days_category(tmp_path, monkeypatch):
+    monkeypatch.setattr(lp, "SELF_POST", True)          # the hand-off message asks for his own touch only when he posts himself (direct posting since 23 Dec)
     root = _root(tmp_path)
     (root / "content" / "linkedin_personal.json").write_text(json.dumps({"settings": SETTINGS, "items": []}))
     bank = {"settings": {**SETTINGS, "min_hashtags": 3}, "items": []}
