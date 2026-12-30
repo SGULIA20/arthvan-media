@@ -1,32 +1,32 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-30",
  "asked": true,
  "item": {
-  "id": "live-2026-12-28",
-  "pillar": "manufacturing",
-  "hook": "GM closed its worst car plant in 1982. Two years later, mostly the same workers were building some of GM's best cars.",
-  "body": "Fremont, California, early 1980s. On many days more than one worker in five did not turn up at the GM car plant. Its cars were among the worst GM built. In 1982 GM shut it down.\n\nThen GM and Toyota reopened it together as NUMMI. They hired back mostly the same people. More than 85 percent of the first team had been laid off from the old plant.\n\nWithin about a year, absenteeism fell to around 2 percent. Quality went from GM's worst to among its best.\n\nWhat changed? A cord above every work station. Pull it and a team leader came to help. If it could not be fixed, the line stopped. At the old plant, stopping the line got you in trouble.\n\nMost offices have the same problem. People spot the mistake early and stay quiet.\n\nBad results are often a system problem, not a people problem.",
-  "question": "In your team, what happens to the person who raises a problem early?",
+  "id": "live-2026-12-30",
+  "pillar": "leadership",
+  "hook": "Doctors skipped a simple step more than a third of the time. The fix was not a new rule. It was a nurse allowed to say stop.",
+  "body": "A doctor in Baltimore was tired of patients dying from infections caused by the tubes meant to save them.\n\nPeter Pronovost wrote five simple steps on one page. Wash your hands. Clean the skin. Cover the patient. Wear a mask and gown. Put a sterile dressing on.\n\nThen nurses watched. Doctors skipped at least one step more than a third of the time.\n\nSo the hospital gave nurses the right to stop any doctor who skipped a step.\n\nInfections almost disappeared. Across 103 Michigan intensive care units, the same checklist was credited with a 66 percent fall in these infections and more than 1,500 lives saved in 18 months.\n\nMost offices have the checklist. Very few let the junior person stop the senior one.\n\nThe list was simple. The permission was the hard part.",
+  "question": "In your team, who is allowed to stop the boss when a step is skipped?",
   "hashtags": [
    "#SGLearning",
-   "#Manufacturing",
    "#Leadership",
-   "#LeanThinking",
-   "#WorkCulture"
+   "#Checklist",
+   "#PsychologicalSafety",
+   "#Operations"
   ],
   "card": {
-   "title": "Same workers. New system. Worst plant to best."
+   "title": "Five steps, and the right to say stop"
   },
-  "facts": "Plant closed 1982, NUMMI opened 1984 (This American Life ep. 403; Wikipedia NUMMI). Over 85% of the initial workforce were laid-off Fremont workers (Wikipedia; This American Life). Absenteeism routinely over 20% before, fell to a steady 2%; worst quality in GM system before (John Shook, MIT Sloan Management Review). Worst to one of the best in GM in about a year with the same workers (Forbes summary of Shook's MIT SMR article). Andon cord: first pull alerts the team leader, line stops if not fixed (MIT SMR; Yale Global).",
+  "facts": "Five-step central-line checklist, nurses observing and doctors skipping at least one step more than a third of the time, nurses given authority to stop the procedure: Johns Hopkins (nursing.jhu.edu; Shortform summary of Gawande). 103 Michigan ICUs: Pronovost et al., NEJM 2006;355:2725-32 (via AHRQ PSNet). 66 percent reduction, over 1,500 lives in the first 18 months: HHS/AHRQ success story release (healthreform.gov archive).",
   "sources": [
-   "https://sloanreview.mit.edu/article/how-to-change-a-culture-lessons-from-nummi/",
-   "https://www.forbes.com/2010/03/03/gm-toyota-nummi-leadership-managing-mitsloan.html",
-   "https://www.thisamericanlife.org/403/transcript",
-   "https://en.wikipedia.org/wiki/NUMMI"
+   "https://nursing.jhu.edu/magazine/articles/2013/07/changing-the-culture/",
+   "https://psnet.ahrq.gov/issue/intervention-decrease-catheter-related-bloodstream-infections-icu",
+   "https://webarchive.library.unt.edu/web/20120915142003/http://www.healthreform.gov/reports/success/success_story.pdf",
+   "https://gazette.jhu.edu/2010/02/22/interest-grows-in-medical-checklists-but-theyre-not-magic-wands/"
   ],
-  "topic": "NUMMI: GM's worst plant turned around by Toyota's system",
-  "lesson": "When the same people do far better under a new system, the problem was the system; give people a safe way to raise problems early.",
-  "why": "Every manager blames people for bad results; NUMMI is the cleanest proof that the way work is set up, and whether speaking up is safe, matters more.",
-  "scene": "A car assembly line inside a large factory, a yellow pull cord running above the work stations, workers in plain overalls seen from behind and side, warm industrial light, no logos, no text, no recognisable faces"
+  "topic": "Pronovost's ICU checklist and the nurse's right to stop",
+  "lesson": "A checklist only works when the most junior person is allowed to stop the most senior one.",
+  "why": "Every company has processes; few give juniors real permission to halt a senior who skips them, which is where failures start.",
+  "scene": "A hospital intensive care unit corridor at night, a nurse in blue scrubs holding a clipboard with a one-page checklist, soft monitor light, seen from behind, no faces, no text readable"
  }
 }
