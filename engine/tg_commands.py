@@ -177,7 +177,12 @@ CLIP_DIR = "inbox/scenes"
 
 
 def clip_id(message: dict) -> tuple:
+    # 30 Dec 2026 (founder, "yes change the bot"): 11 Dwarka clips came named "clip <piece id> <n>.mp4" with no caption and were
+    # X-rayed, not saved. With no caption the file's own name is read too, so clips forwarded back (or sent named) are saved.
     m = CLIP_RE.match(message.get("caption") or "")
+    if not m and not (message.get("caption") or "").strip():
+        name = str(((message.get("document") or message.get("video") or {}).get("file_name")) or "")
+        m = CLIP_RE.match(re.sub(r"\.(mp4|mov|m4v|webm|mkv)$", "", name.replace("_", " "), flags=re.I))
     return (m.group(1).lower(), int(m.group(2))) if m else ()
 
 

@@ -192,3 +192,12 @@ def test_a_video_captioned_clip_is_saved_for_the_videos_body_and_never_x_rayed(t
                 clip_fn=lambda cfg, m, root, call, change: tg.clip_reply(cfg, m, root, call=call, change=change, fetch=fetch))
     assert n == 1 and (tmp_path / "inbox" / "scenes" / "2026-11-28-arthvan-short" / "clip2.mp4").exists()
     assert "Clips in so far: 2" in sent[0] and kept == [["inbox/scenes/2026-11-28-arthvan-short/clip2.mp4"]]
+
+
+def test_a_clip_with_no_caption_is_named_by_its_file_name():
+    tg = tc
+    # 30 Dec 2026: the founder sent 11 Dwarka clips named this way with no caption; they were X-rayed instead of saved
+    doc = lambda n: {"document": {"file_name": n, "mime_type": "video/mp4", "file_id": "x"}}
+    assert tg.clip_id(doc("clip 2028-02-01-arthvan-long 3.mp4")) == ("2028-02-01-arthvan-long", 3)
+    assert tg.clip_id({"video": {"file_name": "clip_2028-02-01-arthvan-long_55.MP4"}}) == ("2028-02-01-arthvan-long", 55)
+    assert tg.clip_id(doc("holiday.mp4")) == () and tg.clip_id(doc("clip 2028-02-01-arthvan-long 3.mp4") | {"caption": "look at this"}) == ()
