@@ -204,7 +204,12 @@ def clip_reply(cfg: dict, message: dict, root: Path, *, call=telegram._call, cha
 
 
 def intro_id(message: dict) -> str:
+    # 1 Jan 2027: the two intros for 2 Jan came named "intro <piece id>.mp4" with no caption and were X-rayed, not saved (the same
+    # slip as the Dwarka clips on 30 Dec). With no caption the file's own name is read too.
     m = INTRO_RE.match(message.get("caption") or "")
+    if not m and not (message.get("caption") or "").strip():
+        name = str(((message.get("document") or message.get("video") or {}).get("file_name")) or "")
+        m = INTRO_RE.match(re.sub(r"\.(mp4|mov|m4v|webm|mkv)$", "", name.replace("_", " "), flags=re.I))
     return m.group(1).lower() if m else ""
 
 

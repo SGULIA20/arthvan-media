@@ -201,3 +201,10 @@ def test_a_clip_with_no_caption_is_named_by_its_file_name():
     assert tg.clip_id(doc("clip 2028-02-01-arthvan-long 3.mp4")) == ("2028-02-01-arthvan-long", 3)
     assert tg.clip_id({"video": {"file_name": "clip_2028-02-01-arthvan-long_55.MP4"}}) == ("2028-02-01-arthvan-long", 55)
     assert tg.clip_id(doc("holiday.mp4")) == () and tg.clip_id(doc("clip 2028-02-01-arthvan-long 3.mp4") | {"caption": "look at this"}) == ()
+
+
+def test_an_intro_sent_without_a_caption_is_known_by_its_file_name():
+    from engine import tg_commands as t
+    msg = {"document": {"file_name": "intro 2027-01-02-arthvan-long.mp4", "mime_type": "video/mp4"}}
+    assert t.intro_id(msg) == "2027-01-02-arthvan-long"
+    assert t.intro_id({"caption": "nice reel", "document": {"file_name": "intro 2027-01-02-arthvan-long.mp4"}}) == ""
