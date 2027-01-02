@@ -205,8 +205,8 @@ def credit_line(today: date = None, ledger_path: Path = None) -> str:
     from . import broll
     p = broll.pace(ledger_path or broll.LEDGER, today)
     used, credit = round(p["spent_inr"]), round(p["credit_inr"])
-    if p["finished"]:
-        return f"Veo credit is finished: ₹{used:,} of ₹{credit:,} used. No more paid video is made."
+    if p["finished"]:                          # founder, 2 Jan 2027: 'stop sending message of veo credit' (ended 10 Dec)
+        return ""
     left = credit - used
     return (f"Veo credit: ₹{used:,} of ₹{credit:,} used ({round(100 * used / credit)}%). ₹{left:,.0f} is left for {p['days_left']} days, "
             f"about ₹{left / max(1, p['days_left']):,.0f} a day to use it all by 10 Dec.")
@@ -237,7 +237,7 @@ def main(argv=None) -> int:
         url = f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{env.get('GITHUB_REPOSITORY')}/actions/runs/{env.get('GITHUB_RUN_ID')}" if env.get("GITHUB_RUN_ID") else ""
         text = failure_alert(ROOT, day, url)
     elif args.credit:
-        text = "\n".join([credit_line(day), buffer_line(ROOT, day)] + [f"• {t}" for t in reminders_due(ROOT, day)])
+        text = "\n".join([x for x in [credit_line(day), buffer_line(ROOT, day)] if x] + [f"• {t}" for t in reminders_due(ROOT, day)])
     elif args.weekly:
         from . import coverage
         text = "\n".join(["Weekly report is ready." + (f" {args.link}" if args.link else ""), coverage.summary_line(ROOT), buffer_line(ROOT, day), "", digest_head(args.weekly)])

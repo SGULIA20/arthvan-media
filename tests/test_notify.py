@@ -114,7 +114,7 @@ def test_credit_line_says_how_much_is_left_and_the_daily_pace_to_finish(tmp_path
     t = notify.credit_line(date(2026, 10, 13), led)
     assert "₹12,000 of ₹28,000 used (43%)" in t and "₹16,000 is left for 58 days" in t and "about ₹276 a day" in t
     led.write_text(json.dumps({"spent_inr": 28000.0}))
-    assert notify.credit_line(date(2026, 10, 13), led).startswith("Veo credit is finished")
+    assert notify.credit_line(date(2026, 10, 13), led) == ""          # no message once it has ended (founder, 2 Jan 2027)
 
 
 def test_personal_lane_is_reported_on_its_own_line_and_never_as_the_days_reel(tmp_path):

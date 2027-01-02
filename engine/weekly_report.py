@@ -118,7 +118,8 @@ def build(day: date, *, run=subprocess.run, wallet=None, state_path: Path = STAT
     used = round(broll.spent_inr(ledger))
     prev_used = last.get("veo_inr")
     state["veo_inr"] = used
-    lines.append(notify.credit_line(day, ledger) + (f" This week: {_signed(used - prev_used, '₹{:,.0f}')}." if prev_used is not None else ""))
+    if notify.credit_line(day, ledger):                 # nothing once the Veo credit has ended (founder, 2 Jan 2027)
+        lines.append(notify.credit_line(day, ledger) + (f" This week: {_signed(used - prev_used, '₹{:,.0f}')}." if prev_used is not None else ""))
     if wallet:
         try:
             bal = wallet()
